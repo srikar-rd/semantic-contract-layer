@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+*.sqlite
+contracts/draft_contract.json
+contracts/active_contract.json
+benchmarks/results.json
+.venv/
+*.egg-info/
