@@ -55,10 +55,17 @@ def draft_annotations(tables: list[TableMeta], model: str = "claude-sonnet-4-6")
             raw_text = raw_text[4:]
 
     try:
-        return json.loads(raw_text)
+        annotations = json.loads(raw_text)
     except json.JSONDecodeError as e:
         raise ValueError(f"LLM did not return valid JSON: {e}\nRaw output:\n{raw_text}")
 
+    # Inject the REAL observed data type ourselves rather than trusting the
+    # LLM to report it — drift detection compares against this later.
+    type_lookup = {f"{t.name}.{c.name}": c.data_type for t in tables for c in t.columns}
+    for col_key, ann in annotations.items():
+        ann["observed_type"] = type_lookup.get(col_key)
+
+    return annotations
 
 def save_draft_contract(annotations: dict, path: str = "contracts/draft_contract.json"):
     os.makedirs(os.path.dirname(path), exist_ok=True)

@@ -42,14 +42,19 @@ CANNOT_ANSWER line described above."""
 def _format_contract_for_prompt(contract: dict) -> str:
     lines = []
     for col_key, meta in contract["columns"].items():
+        if meta.get("status") == "stale":
+            continue
         lines.append(f"- {col_key}: {meta['business_meaning']} [{meta['unit']}]")
     return "\n".join(lines)
 
 
+def _active_columns(contract: dict) -> dict:
+    return {k: v for k, v in contract["columns"].items() if v.get("status") != "stale"}
+
 def _extract_referenced_columns(sql: str, contract: dict) -> set[str]:
     """Best-effort check: which contract columns appear in the generated SQL."""
     referenced = set()
-    for col_key in contract["columns"]:
+    for col_key in _active_columns(contract):
         table, col = col_key.split(".")
         if re.search(rf"\b{re.escape(col)}\b", sql, re.IGNORECASE):
             referenced.add(col_key)
