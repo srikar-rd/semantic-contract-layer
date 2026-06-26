@@ -7,3 +7,4 @@ contracts/active_contract.json
 benchmarks/results.json
 .venv/
 *.egg-info/
+.DS_Store
